@@ -1,0 +1,5 @@
+*.bak
+__pycache__/
+*.pyc
+.deploy_manifest.json
+.texture_cache.json
