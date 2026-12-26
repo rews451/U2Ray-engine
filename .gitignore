@@ -1,5 +1,34 @@
+# Build artifacts & temp files
 *.bak
+*.obj
+*.pdb
+*.ilk
+*.idb
+*.ipch
+*.sdf
+*.suo
+*.tlog
+*.log
+*.xex
+stalker_log.txt
 __pycache__/
 *.pyc
 .deploy_manifest.json
 .texture_cache.json
+
+# Heavy local directories / binaries
+%BK%/
+AssetsRaw/
+Backups/
+Build/
+Build_PC/
+Stalker360_Native/Release/
+Stalker360_Native/Debug/
+Stalker360_Native/Data/CordonReal/Meshes/
+Stalker360_Native/Data/CordonReal/Textures/
+Stalker360_Native/Data/CordonReal/village_heightmap.bin
+Stalker360_Native/Data/Sounds/*.wav
+Stalker360_Native/Data/Splash/*.t360
+Stalker360_Native/Data/Menu/*.t360
+Stalker360_Native/Data/Assets/*.t360
+Stalker360_Native/Data/Assets/*.m360

@@ -1,0 +1,6 @@
+# U2Ray Engine (XenRay) — Scene Entity Graph (D3D9 Y-up)
+# Format: entity <name> <px> <py> <pz> <rx> <ry> <rz> <sx> <sy> <sz> <parent|-> <NONE|AABB|SPHERE>
+
+entity sidorovich_desk -244.80 -24.10 -134.10 0.0 0.0 0.0 1.4 0.9 2.2 - AABB
+entity sidorovich_lamp -244.50 -22.80 -134.10 0.0 0.0 0.0 0.3 0.3 0.3 sidorovich_desk SPHERE
+entity village_campfire -212.00 -20.00 -142.00 0.0 0.0 0.0 1.0 1.0 1.0 - SPHERE

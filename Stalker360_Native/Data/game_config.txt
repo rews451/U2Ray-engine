@@ -1,0 +1,47 @@
+# Stalker360_Native — Runtime Game Configuration (Xbox 360 / Data/game_config.txt)
+# Zero-alloc key=value config loaded at startup & reset
+
+# Player Parameters
+player_hp = 140.0
+player_stamina = 100.0
+walk_speed = 4.2
+sprint_speed = 7.0
+ads_speed_mult = 0.58
+stamina_drain = 22.0
+stamina_regen = 16.0
+stamina_delay = 1.0
+player_eye_y = 1.7
+player_radius = 0.42
+
+# AK-74 Ballistics & Handling
+ak_body_damage = 34.0
+ak_head_mult = 2.5
+ak_mag_size = 30
+ak_reserve = 120
+ak_hip_spread = 0.032
+ak_ads_spread = 0.004
+ak_rpm_delay = 0.10
+ak_reload_sec = 1.8
+
+# Cordon Atmosphere & Flashlight
+# Atmosphere preset: morning | day | overcast | evening
+time_of_day = overcast
+fog_start = 18.0
+fog_end = 135.0
+# exp2 Zone fog (1 - exp2(-dist * density)): light grey-green haze on the horizon
+fog_rgb = 0.220 0.275 0.243
+fog_density = 0.0045
+ambient_rgb = 0.24 0.28 0.25
+sky_rgb = 0.22 0.27 0.24
+sun_rgb = 0.56 0.63 0.58
+flashlight_range = 42.0
+flashlight_intensity = 2.8
+
+# Save Storage Device (game:\, Usb0:\, Hdd1:\)
+save_device = game:\
+
+# Compact Perf HUD overlay (0 = off, 1 = on)
+show_perf_hud = 0
+
+# Debug wireframe colliders & local axes (0 = off, 1 = on)
+debug_colliders = 0

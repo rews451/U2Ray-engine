@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Xbox 360">
+      <Configuration>Debug</Configuration>
+      <Platform>Xbox 360</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Xbox 360">
+      <Configuration>Release</Configuration>
+      <Platform>Xbox 360</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectName>Stalker360_Native</ProjectName>
+    <ProjectGuid>{A7C42F10-4D31-4E58-9E2B-8123456789AB}</ProjectGuid>
+    <RootNamespace>Stalker360_Native</RootNamespace>
+    <Keyword>Win32Proj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Xbox 360'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+    <UseOfAtl>false</UseOfAtl>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Xbox 360'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+    <UseOfAtl>false</UseOfAtl>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings" />
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Xbox 360'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|Xbox 360'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <_ProjectFileVersion>10.0.30319.1</_ProjectFileVersion>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug|Xbox 360'">Debug\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Debug|Xbox 360'">Debug\</IntDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|Xbox 360'">Release\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Release|Xbox 360'">Release\</IntDir>
+    <TargetName>default</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Xbox 360'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <ExceptionHandling>false</ExceptionHandling>
+      <PreprocessorDefinitions>_DEBUG;_XBOX;XBOX;_XBOX_CRT_DEPRECATE_INSECURE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <RuntimeTypeInfo>false</RuntimeTypeInfo>
+      <AdditionalIncludeDirectories>.;Engine;Game;Shaders;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>d3d9d.lib;d3dx9d.lib;xgraphicsd.lib;xapilibd.lib;xaudiod2.lib;xmcored.lib;xnetd.lib;xboxkrnl.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+    <ImageXex>
+      <OutputFile>$(OutDir)default.xex</OutputFile>
+    </ImageXex>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Xbox 360'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>Full</Optimization>
+      <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
+      <StringPooling>true</StringPooling>
+      <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <OpenMPSupport>FALSE</OpenMPSupport>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <ExceptionHandling>false</ExceptionHandling>
+      <PreprocessorDefinitions>NDEBUG;_XBOX;XBOX;_XBOX_CRT_DEPRECATE_INSECURE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <ForceConformanceInForLoopScope>true</ForceConformanceInForLoopScope>
+      <RuntimeTypeInfo>false</RuntimeTypeInfo>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <AdditionalIncludeDirectories>.;Engine;Game;Shaders;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <AdditionalOptions>/ignore:4089 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalDependencies>d3d9.lib;d3dx9.lib;xgraphics.lib;xapilib.lib;xaudio2.lib;xmcore.lib;xnet.lib;xboxkrnl.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <OptimizeReferences>true</OptimizeReferences>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <SetChecksum>true</SetChecksum>
+    </Link>
+    <ImageXex>
+      <OutputFile>$(OutDir)default.xex</OutputFile>
+    </ImageXex>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="Main.cpp" />
+    <ClCompile Include="Engine\Log360.cpp" />
+    <ClCompile Include="Engine\Input360.cpp" />
+    <ClCompile Include="Engine\DataLoader360.cpp" />
+    <ClCompile Include="Engine\Renderer360.cpp" />
+    <ClCompile Include="Engine\Mesh360.cpp" />
+    <ClCompile Include="Engine\CordonReal360.cpp" />
+    <ClCompile Include="Engine\LevelManager360.cpp" />
+    <ClCompile Include="Engine\Dialogue360.cpp" />
+    <ClCompile Include="Engine\NpcAnim360.cpp" />
+    <ClCompile Include="Engine\Cutscene360.cpp" />
+    <ClCompile Include="Engine\Viewmodel360.cpp" />
+    <ClCompile Include="Engine\Entity360.cpp" />
+    <ClCompile Include="Engine\Skinning360.cpp" />
+    <ClCompile Include="Engine\Script360.cpp" />
+    <ClCompile Include="Engine\DebugDraw360.cpp" />
+    <ClCompile Include="Engine\CordonNpc360.cpp" />
+    <ClCompile Include="Engine\CordonSectors360.cpp" />
+    <ClCompile Include="Engine\SaveSystem360.cpp" />
+    <ClCompile Include="Engine\Audio360.cpp" />
+    <ClCompile Include="Engine\Textures360.cpp" />
+    <ClCompile Include="Engine\Physics360.cpp" />
+    <ClCompile Include="Engine\Particles360.cpp" />
+    <ClCompile Include="Engine\Hud360.cpp" />
+    <ClCompile Include="Engine\Stream360.cpp" />
+    <ClCompile Include="Game\Enemies360.cpp" />
+    <ClCompile Include="Game\FriendlyNPC360.cpp" />
+    <ClCompile Include="Game\Quest360.cpp" />
+    <ClCompile Include="Game\Anomalies360.cpp" />
+    <ClCompile Include="Game\Items360.cpp" />
+    <ClCompile Include="Game\Trader360.cpp" />
+    <ClCompile Include="Game\PropsBolts360.cpp" />
+    <ClCompile Include="Game\PlayerWeapon360.cpp" />
+    <ClCompile Include="Game\CordonScene.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Engine\EngineConfig.h" />
+    <ClInclude Include="Engine\LevelTypes.h" />
+    <ClInclude Include="Engine\Log360.h" />
+    <ClInclude Include="Engine\Input360.h" />
+    <ClInclude Include="Engine\DataLoader360.h" />
+    <ClInclude Include="Engine\Renderer360.h" />
+    <ClInclude Include="Engine\Mesh360.h" />
+    <ClInclude Include="Engine\CordonReal360.h" />
+    <ClInclude Include="Engine\LevelManager360.h" />
+    <ClInclude Include="Engine\Dialogue360.h" />
+    <ClInclude Include="Engine\NpcAnim360.h" />
+    <ClInclude Include="Engine\Cutscene360.h" />
+    <ClInclude Include="Engine\Viewmodel360.h" />
+    <ClInclude Include="Engine\Entity360.h" />
+    <ClInclude Include="Engine\Skinning360.h" />
+    <ClInclude Include="Engine\Script360.h" />
+    <ClInclude Include="Engine\DebugDraw360.h" />
+    <ClInclude Include="Engine\CordonNpc360.h" />
+    <ClInclude Include="Engine\CordonSectors360.h" />
+    <ClInclude Include="Engine\SaveSystem360.h" />
+    <ClInclude Include="Engine\Audio360.h" />
+    <ClInclude Include="Engine\Textures360.h" />
+    <ClInclude Include="Engine\Physics360.h" />
+    <ClInclude Include="Engine\Particles360.h" />
+    <ClInclude Include="Engine\Hud360.h" />
+    <ClInclude Include="Engine\Stream360.h" />
+    <ClInclude Include="Game\Enemies360.h" />
+    <ClInclude Include="Game\FriendlyNPC360.h" />
+    <ClInclude Include="Game\Quest360.h" />
+    <ClInclude Include="Game\Anomalies360.h" />
+    <ClInclude Include="Game\Items360.h" />
+    <ClInclude Include="Game\Trader360.h" />
+    <ClInclude Include="Game\PropsBolts360.h" />
+    <ClInclude Include="Game\PlayerWeapon360.h" />
+    <ClInclude Include="Game\CordonScene.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Shaders\CordonShader.hlsl" />
+    <None Include="Data\game_config.txt" />
+    <None Include="Data\cordon_level.txt" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets" />
+  <Target Name="CopyXexToBuild" AfterTargets="ImageXex" Condition="'$(Configuration)|$(Platform)'=='Release|Xbox 360'">
+    <Copy SourceFiles="$(OutDir)$(ProjectName).xex" DestinationFiles="$(ProjectDir)..\Build\default.xex" OverwriteReadOnlyFiles="true" />
+    <Message Text="[POST-BUILD] Copied $(OutDir)$(ProjectName).xex -&gt; ..\Build\default.xex" Importance="high" />
+  </Target>
+</Project>

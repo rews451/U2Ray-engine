@@ -1,0 +1,24 @@
+# U2Ray Engine (XenRay) — Branching Dialogue Tree (UTF-8, no BOM)
+# Format:
+#   node <id>|<speaker>|<anim:idle|talk|gesture|sit>|<text>
+#   choice <next_id>|<req_flag or ->|<set_flag or ->|<reply text>
+
+node sid_intro|СИДОРОВИЧ|talk|Ну, что, Меченый? Я тебя спас и в благородство играть не буду: выполнишь для меня пару заданий - и мы в расчете.
+choice sid_job|-|-|Что за задание?
+choice sid_who|-|-|Кто ты такой?
+choice end|-|-|Мне нужно подумать.
+
+node sid_job|СИДОРОВИЧ|gesture|Заодно посмотрим, как быстро у тебя башка после амнезии прояснится. Поговори с Волком в деревне - он подскажет про АТП.
+choice end|-|met_sidorovich|Хорошо, загляну к Волку.
+choice sid_intro|-|-|Повтори еще раз.
+
+node sid_who|СИДОРОВИЧ|idle|Местный торговец. Держу здесь лавку на краю Зоны. Не будешь задавать лишних вопросов - доживешь до утра.
+choice sid_job|-|-|Ладно, давай ближе к делу.
+choice end|-|-|Понятно. Пойду.
+
+node wolf_intro|ВОЛК|talk|Здорово, сталкер. Вижу, Сидорович тебя уже в курс дела ввел. На АТП засели бандиты, надо бы их выкурить.
+choice wolf_accept|met_sidorovich|wolf_quest|Я готов. Где они?
+choice end|-|-|Пока не готов.
+
+node wolf_accept|ВОЛК|gesture|Прямо по дороге к востоку от деревни. Зачистишь двор и забери флешку у Шустрого. Удачи.
+choice end|-|-|Будет сделано.

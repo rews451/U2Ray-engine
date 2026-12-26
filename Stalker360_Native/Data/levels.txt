@@ -1,0 +1,13 @@
+# U2Ray Engine (XenRay) — Level Definitions & Transition Triggers
+# Format:
+#   level <id> <name> <manifest> <heightmap> <spawnX> <spawnY> <spawnZ> <spawnYaw> <fogStart> <fogEnd> <timeOfDay>
+#   transition <from> <to> <x> <y> <z> <radius> enabled=<0|1>
+
+level cordon l01_escape game:\Data\CordonReal\village_manifest.txt game:\Data\CordonReal\village_heightmap.bin -246.70 -23.10 -134.10 1.5708 18.0 135.0 overcast
+level bar l05_bar game:\Data\BarReal\bar_manifest.txt game:\Data\BarReal\bar_heightmap.bin 120.0 0.0 -40.0 0.0 15.0 110.0 overcast
+level agroprom l03_agroprom game:\Data\AgropromReal\agroprom_manifest.txt game:\Data\AgropromReal\agroprom_heightmap.bin -60.0 0.0 20.0 0.0 20.0 150.0 day
+
+# Transition triggers (disabled until target sectors are exported)
+transition cordon garbage -105.0 -15.0 -32.0 6.0 enabled=0
+transition cordon bar -95.0 -12.0 -50.0 6.0 enabled=0
+transition cordon agroprom -290.0 -18.0 -40.0 6.0 enabled=0

@@ -26,6 +26,16 @@
 #include "Engine/Renderer360.h"
 #include "Engine/Audio360.h"
 #include "Engine/Stream360.h"
+#include "Engine/LevelManager360.h"
+#include "Engine/SaveSystem360.h"
+#include "Engine/Dialogue360.h"
+#include "Engine/NpcAnim360.h"
+#include "Engine/Cutscene360.h"
+#include "Engine/Viewmodel360.h"
+#include "Engine/Entity360.h"
+#include "Engine/Physics360.h"
+#include "Engine/Script360.h"
+#include "Engine/DebugDraw360.h"
 #include "Game/CordonScene.h"
 
 namespace
@@ -118,6 +128,13 @@ void __cdecl main()
     }
 
     Input360::Init();
+    NpcAnim360::Reset();
+    Dialogue360::LoadFromFile("game:\\Data\\dialogues.txt");
+    Viewmodel360::Init();
+    Entity360::Init();
+    Physics360::Init();
+    Script360::Load("game:\\Data\\scripts.txt");
+    DebugDraw360::Init();
 
     if (!Audio360::Init())
     {
@@ -310,6 +327,9 @@ void __cdecl main()
                     case 0:   // НОВАЯ ИГРА
                         Log360::Write("[MENU] Selected: НОВАЯ ИГРА");
                         CordonScene::Init();
+                        LevelManager360::LoadTransitions();
+                        LevelManager360::LogMemoryAudit();
+                        Cutscene360::StartIntro();
                         menu.startGame = true;
                         break;
 
@@ -317,6 +337,8 @@ void __cdecl main()
                         Log360::Write("[MENU] Selected: ПРОДОЛЖИТЬ");
                         if (menu.saveSlot > 0 && CordonScene::ContinueFromSave(menu.saveSlot))
                         {
+                            LevelManager360::LoadTransitions();
+                            LevelManager360::LogMemoryAudit();
                             Log360::Write("[MENU] Loaded save slot %d", menu.saveSlot);
                             menu.startGame = true;
                         }
@@ -384,6 +406,41 @@ void __cdecl main()
         if (gameState == CordonScene::STATE_PLAYING)
         {
             elapsedSec += (DOUBLE)rawDt;
+            if (Cutscene360::IsActive())
+            {
+                Viewmodel360::SetVisible(false);
+                if (Input360::IsPressed(XINPUT_GAMEPAD_START) || Input360::IsPressed(XINPUT_GAMEPAD_A))
+                {
+                    Cutscene360::SkipIntro();
+                    Input360::SuppressPressed(XINPUT_GAMEPAD_START | XINPUT_GAMEPAD_A);
+                }
+                else
+                {
+                    Cutscene360::Update(dt);
+                }
+            }
+            else if (Dialogue360::IsOpen())
+            {
+                Viewmodel360::SetVisible(false);
+                if (Input360::IsPressed(XINPUT_GAMEPAD_DPAD_UP))   Dialogue360::MoveSelection(-1);
+                if (Input360::IsPressed(XINPUT_GAMEPAD_DPAD_DOWN)) Dialogue360::MoveSelection(1);
+                if (Input360::IsPressed(XINPUT_GAMEPAD_A))         Dialogue360::Confirm();
+                if (Input360::IsPressed(XINPUT_GAMEPAD_B))         Dialogue360::Close();
+            }
+            else
+            {
+                Viewmodel360::SetVisible(true);
+                FLOAT msx = 0.0f, msy = 0.0f, lsx = 0.0f, lsy = 0.0f;
+                Input360::GetMoveStick(msx, msy);
+                Input360::GetLookStick(0.0f, lsx, lsy);
+                bool sprinting = Input360::IsHeld(XINPUT_GAMEPAD_LEFT_THUMB);
+                Viewmodel360::SetSprinting(sprinting);
+                FLOAT moveSpd = sqrtf(msx * msx + msy * msy) * (sprinting ? 7.0f : 4.2f);
+                if (Input360::IsPressed(XINPUT_GAMEPAD_X)) Viewmodel360::TriggerReload(1.8f);
+                if (Input360::IsFirePressed())             Viewmodel360::TriggerRecoil(1.0f);
+                Viewmodel360::Update(dt, moveSpd, lsx, lsy);
+                NpcAnim360::Update(0, dt, 5.0f);
+            }
         }
 
         FLOAT telAlpha = 1.0f - expf(-6.0f * rawDt);

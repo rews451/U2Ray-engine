@@ -1,0 +1,7 @@
+# U2Ray Engine (XenRay) — Data-Driven Event Rules (zero-alloc)
+# Format: <event_name> <event_arg> -> <log|set_flag|open_dialogue|request_level> <arg>
+
+on_enter_zone bunker_exit -> log Player exited Sidorovich bunker
+on_enter_zone atp_gate -> set_flag reached_atp
+on_enter_zone bar_transition -> request_level bar
+on_enter_zone wolf_spot -> open_dialogue wolf_intro
