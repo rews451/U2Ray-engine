@@ -62,4 +62,16 @@ namespace Audio360
     // is active. Missing/broken file -> logs "[AUDIO] Missing menu music", stays silent.
     void PlayMenuMusic();
     void StopMenuMusic();
+
+    // Procedural zero-dependency SFX (always available even without .wav files)
+    enum SfxId
+    {
+        SFX_THUNDER = 0,
+        SFX_SHOT    = 1,
+        SFX_RELOAD  = 2,
+        SFX_HIT     = 3,
+        SFX_PICKUP  = 4,
+        SFX_COUNT   = 5
+    };
+    void Play(SfxId id);
 }

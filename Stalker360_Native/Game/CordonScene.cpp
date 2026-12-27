@@ -29,6 +29,7 @@
 #include "Engine/CordonReal360.h"
 #include "Engine/CordonNpc360.h"
 #include "Engine/CordonSectors360.h"
+#include "Engine/Combat360.h"
 #include "Engine/SaveSystem360.h"
 #include "Engine/Physics360.h"
 #include "Engine/Particles360.h"
@@ -293,6 +294,7 @@ namespace CordonScene
         if (back)
         {
             PauseClose(state);
+            Log360::Write("[PAUSE] Closed");
             return;
         }
 
@@ -302,15 +304,18 @@ namespace CordonScene
         {
         case PAUSE_CONTINUE:
             PauseClose(state);
+            Log360::Write("[PAUSE] Closed");
             break;
 
         case PAUSE_SAVE:
         {
             SaveSystem360::SaveGame sg;
             PauseCaptureSave(sg);
-            if (SaveSystem360::WriteSlot(g_PauseSlot, sg) == SaveSystem360::IO_OK)
+            const bool saveOk = (SaveSystem360::WriteSlot(g_PauseSlot, sg) == SaveSystem360::IO_OK);
+            Log360::Write("[SAVE] Quick save ok=%d", saveOk ? 1 : 0);
+            if (saveOk)
             {
-                PauseSetNote("СОХРАНЕНО");
+                PauseSetNote("Игра сохранена");
             }
             else
             {
@@ -325,17 +330,19 @@ namespace CordonScene
         {
             SaveSystem360::SaveGame sg;
             int rc = SaveSystem360::ReadSlot(g_PauseSlot, sg);
+            Log360::Write("[LOAD] Quick load ok=%d", (rc == SaveSystem360::IO_OK) ? 1 : 0);
             if (rc == SaveSystem360::IO_OK)
             {
                 PauseApplySave(sg);
                 g_PauseFromDeath = false;
                 PauseClose(state);
+                Log360::Write("[PAUSE] Closed");
                 PauseSetNote("ЗАГРУЖЕНО");
                 Input360::SuppressPressed(0xFFFF);   // start the loaded game with no stale presses
             }
             else if (rc == SaveSystem360::IO_EMPTY)
             {
-                PauseSetNote("СЛОТ ПУСТ");
+                PauseSetNote("Нет сохранения");
             }
             else
             {
@@ -736,6 +743,7 @@ namespace CordonScene
         {
             inOutState = STATE_PAUSED;
             PauseOpen();
+            Log360::Write("[PAUSE] Opened");
             Input360::SetGameplayLocked(true);
             Input360::SetFireLocked(true);
             return;
@@ -1263,6 +1271,8 @@ namespace CordonScene
             Trader360::Render(nowSec, Renderer360::DrawDynamicCube);
             PropsBolts360::Render(Renderer360::DrawDynamicCube);
         }
+        Renderer360::BindCubeGeometry();
+        Combat360::Render(Renderer360::DrawDynamicCube, nowSec);
         Renderer360::RenderParticles(viewProj, camRight, camUp, eyePos);
 
         // Pass 2: Camera-local AK-74 Viewmodel (hidden during the intro fly and in the bunker)

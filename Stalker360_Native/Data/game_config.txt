@@ -45,3 +45,6 @@ show_perf_hud = 0
 
 # Debug wireframe colliders & local axes (0 = off, 1 = on)
 debug_colliders = 0
+
+# Active game adapter: xenray | sandbox
+game = xenray

@@ -635,6 +635,8 @@ namespace Audio360
         outPan = ClampF((dx * rgtX + dz * rgtZ) / outDist, -1.0f, 1.0f);
     }
 
+    static void SynthesizeProceduralSfx();
+
     bool Init()
     {
         if (g_Initialized)
@@ -650,6 +652,7 @@ namespace Audio360
         HRESULT hr = XAudio2Create(&g_pXAudio2, 0);
         if (FAILED(hr))
         {
+            Log360::Write("[AUDIO] Init failed, silent fallback");
             Log360::Write("[ERROR] XAudio2Create failed: 0x%08X", hr);
             return false;
         }
@@ -669,6 +672,7 @@ namespace Audio360
             ? masterDetails.InputChannels
             : 2;
 
+        SynthesizeProceduralSfx();
         SynthesizeAllClips();
         LoadAllWavClips();
 
@@ -726,6 +730,7 @@ namespace Audio360
         }
 
         g_Initialized = true;
+        Log360::Write("[AUDIO] XAudio2 initialized (5 procedural SFX)");
         Log360::Write("[AUDIO] XAudio2 ready (22050 Hz 16-bit BE PCM, masterCh=%u, %d SFX voices + Ambient + Campfire)",
             (unsigned)g_MasterChannels, VOICE_POOL_SIZE);
         return true;
@@ -979,6 +984,105 @@ namespace Audio360
         g_pMenuVoice->SubmitSourceBuffer(&buf);
         g_pMenuVoice->Start(0);
         Log360::Write("[AUDIO] Menu music playing (looped)");
+    }
+
+    // Procedural fallback SFX buffers (16-bit mono 22050 Hz, zero-alloc in frame loop)
+    static short g_SfxThunder[26460]; // 1.20 s
+    static short g_SfxShot[3969];     // 0.18 s
+    static short g_SfxReload[7718];   // 0.35 s
+    static short g_SfxHit[2205];      // 0.10 s
+    static short g_SfxPickup[4410];   // 0.20 s
+    static bool  g_ProcSfxReady = false;
+
+    static void SynthesizeProceduralSfx()
+    {
+        if (g_ProcSfxReady) return;
+        g_ProcSfxReady = true;
+
+        unsigned int rng = 0x13579BDFu;
+        // SFX_THUNDER: rolling low-pass noise + sub rumble
+        FLOAT lp = 0.0f;
+        for (int i = 0; i < 26460; ++i)
+        {
+            FLOAT t = (FLOAT)i / 26460.0f;
+            rng = rng * 1664525u + 1013904223u;
+            FLOAT n = ((FLOAT)((rng >> 16) & 0xFFFFu) / 32768.0f) - 1.0f;
+            lp = lp * 0.92f + n * 0.08f;
+            FLOAT env = (t < 0.06f) ? (t / 0.06f) : expf(-(t - 0.06f) * 3.2f);
+            FLOAT sub = sinf((FLOAT)i * 0.015f) * 0.35f;
+            FLOAT s = (lp * 1.6f + sub) * env * 26000.0f;
+            if (s >  32000.0f) s =  32000.0f;
+            if (s < -32000.0f) s = -32000.0f;
+            g_SfxThunder[i] = (short)s;
+        }
+        // SFX_SHOT: crisp transient + decaying noise
+        for (int i = 0; i < 3969; ++i)
+        {
+            FLOAT t = (FLOAT)i / 3969.0f;
+            rng = rng * 1664525u + 1013904223u;
+            FLOAT n = ((FLOAT)((rng >> 16) & 0xFFFFu) / 32768.0f) - 1.0f;
+            FLOAT env = expf(-t * 9.5f);
+            FLOAT punch = sinf((FLOAT)i * 0.14f) * expf(-t * 24.0f) * 0.8f;
+            FLOAT s = (n * 0.85f + punch) * env * 29000.0f;
+            if (s >  32000.0f) s =  32000.0f;
+            if (s < -32000.0f) s = -32000.0f;
+            g_SfxShot[i] = (short)s;
+        }
+        // SFX_RELOAD: double metallic bolt click
+        for (int i = 0; i < 7718; ++i)
+        {
+            FLOAT t = (FLOAT)i / 22050.0f;
+            FLOAT c1 = (t < 0.06f) ? expf(-t * 90.0f) * sinf(t * 2600.0f) : 0.0f;
+            FLOAT c2 = (t >= 0.18f && t < 0.28f) ? expf(-(t - 0.18f) * 75.0f) * sinf((t - 0.18f) * 3400.0f) : 0.0f;
+            g_SfxReload[i] = (short)((c1 + c2 * 0.9f) * 22000.0f);
+        }
+        // SFX_HIT: short dull thud
+        for (int i = 0; i < 2205; ++i)
+        {
+            FLOAT t = (FLOAT)i / 2205.0f;
+            FLOAT env = expf(-t * 11.0f);
+            g_SfxHit[i] = (short)(sinf((FLOAT)i * 0.045f) * env * 26000.0f);
+        }
+        // SFX_PICKUP: pleasant two-tone chime
+        for (int i = 0; i < 4410; ++i)
+        {
+            FLOAT t = (FLOAT)i / 22050.0f;
+            FLOAT freq = (t < 0.09f) ? 660.0f : 990.0f;
+            FLOAT env = (t < 0.09f) ? (1.0f - t / 0.09f * 0.3f) : expf(-(t - 0.09f) * 22.0f);
+            g_SfxPickup[i] = (short)(sinf(6.2831853f * freq * t) * env * 18000.0f);
+        }
+    }
+
+    void Play(SfxId id)
+    {
+        if (!g_Initialized || !g_pXAudio2) return;
+        const short* pcm = NULL;
+        UINT32 count = 0;
+        FLOAT vol = 0.85f;
+        switch (id)
+        {
+        case SFX_THUNDER: pcm = g_SfxThunder; count = 26460; vol = 0.90f; break;
+        case SFX_SHOT:    pcm = g_SfxShot;    count = 3969;  vol = 0.88f; break;
+        case SFX_RELOAD:  pcm = g_SfxReload;  count = 7718;  vol = 0.72f; break;
+        case SFX_HIT:     pcm = g_SfxHit;     count = 2205;  vol = 0.82f; break;
+        case SFX_PICKUP:  pcm = g_SfxPickup;  count = 4410;  vol = 0.75f; break;
+        default: return;
+        }
+        IXAudio2SourceVoice* voice = g_pSfxVoices[g_VoiceCursor];
+        g_VoiceCursor = (g_VoiceCursor + 1) % VOICE_POOL_SIZE;
+        if (!voice) return;
+        voice->Stop(0);
+        voice->FlushSourceBuffers();
+        ApplyStereoPan(voice, 0.0f);
+        voice->SetVolume(vol);
+        voice->SetFrequencyRatio(1.0f);
+        XAUDIO2_BUFFER buf;
+        ZeroMemory(&buf, sizeof(buf));
+        buf.Flags      = XAUDIO2_END_OF_STREAM;
+        buf.AudioBytes = count * sizeof(short);
+        buf.pAudioData = (const BYTE*)pcm;
+        voice->SubmitSourceBuffer(&buf);
+        voice->Start(0);
     }
 
     void StopMenuMusic()

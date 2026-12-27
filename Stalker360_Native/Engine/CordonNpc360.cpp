@@ -719,7 +719,12 @@ namespace CordonNpc360
 
     bool PlaceBunkerTrader(FLOAT x, FLOAT y, FLOAT z, FLOAT yaw)
     {
-        return PlaceNpc(BUNKER_TRADER_SLOT, NPC_TRADER, "Сидорович", x, y, z, yaw, TOPIC_TRADER);
+        bool ok = PlaceNpc(BUNKER_TRADER_SLOT, NPC_TRADER, "Сидорович", x, y, z, yaw, TOPIC_TRADER);
+        Log360::Write("[NPC] Sidorovich loaded=%d (path=%s), pos=(%.2f, %.2f, %.2f), scale=%.2f",
+            ok ? 1 : 0,
+            "game:\\Data\\CordonReal\\NPCs\\npcs_manifest.txt",
+            x, y, z, 1.0f);
+        return ok;
     }
 
     // After the Shustry task: the same spot and pose, the "where is the flash drive?" topic

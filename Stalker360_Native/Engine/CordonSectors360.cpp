@@ -494,19 +494,19 @@ namespace CordonSectors360
             if (jumpOff > maxJump) jumpOff = maxJump;
             p.y = BUNKER_MIN_Y + eyeY + jumpOff;
 
-            // Soft wall clamp inside the bunker. The west doorway (jamb faces Z[-135.04..-133.82])
-            // opens straight onto the real 3-flight staircase; the east wall stays closed.
-            FLOAT loX = BUNKER_MIN_X - 0.30f;
+            // Hard wall clamp inside the bunker so the player slides cleanly along walls
+            // and can never pass through into void space.
+            FLOAT loX = BUNKER_MIN_X + PLAYER_RADIUS;
             FLOAT hiX = BUNKER_MAX_X - PLAYER_RADIUS;
             FLOAT loZ = BUNKER_MIN_Z + PLAYER_RADIUS;
             FLOAT hiZ = BUNKER_MAX_Z - PLAYER_RADIUS;
             const bool inDoorZ = (p.z > DOOR_Z_MIN) && (p.z < DOOR_Z_MAX);
-            if (!inDoorZ)
+            if (inDoorZ)
             {
-                loX = BUNKER_MIN_X + PLAYER_RADIUS;
+                loX = BUNKER_MIN_X - 0.30f;
             }
-            p.x += (ClampF(p.x, loX, hiX) - p.x) * k;
-            p.z += (ClampF(p.z, loZ, hiZ) - p.z) * k;
+            p.x = ClampF(p.x, loX, hiX);
+            p.z = ClampF(p.z, loZ, hiZ);
             for (int i = 0; i < BLOCKER_COUNT; ++i)
             {
                 ResolveBlocker(p.x, p.z, k, BLOCKERS[i]);

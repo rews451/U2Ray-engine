@@ -36,6 +36,13 @@
 #include "Engine/Physics360.h"
 #include "Engine/Script360.h"
 #include "Engine/DebugDraw360.h"
+#include "Engine/VideoPlayer360.h"
+#include "Engine/Combat360.h"
+#include "Engine/IGame360.h"
+#include "Engine/DebugOverlay360.h"
+#include "Game/PlayerWeapon360.h"
+#include "Game/StalkerGame360.h"
+#include "Game/DemoSandbox360.h"
 #include "Game/CordonScene.h"
 
 namespace
@@ -118,7 +125,7 @@ namespace
 void __cdecl main()
 {
     Log360::Init("game:\\stalker_log.txt");
-    Log360::Write("[BOOT] U2Ray Engine (XenRay) starting...");
+    Log360::Write("[BOOT] U2Ray Engine v0.4.0 (XenRay) starting...");
 
     if (!Renderer360::Init())
     {
@@ -128,13 +135,42 @@ void __cdecl main()
     }
 
     Input360::Init();
-    NpcAnim360::Reset();
-    Dialogue360::LoadFromFile("game:\\Data\\dialogues.txt");
-    Viewmodel360::Init();
-    Entity360::Init();
-    Physics360::Init();
-    Script360::Load("game:\\Data\\scripts.txt");
-    DebugDraw360::Init();
+    DebugOverlay360::Init();
+
+    bool useSandbox = false;
+    {
+        HANDLE hCfg = CreateFileA(
+            "game:\\Data\\game_config.txt",
+            GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+        if (hCfg != INVALID_HANDLE_VALUE)
+        {
+            char cfgBuf[2048];
+            DWORD got = 0;
+            if (ReadFile(hCfg, cfgBuf, sizeof(cfgBuf) - 1, &got, NULL) && got > 0)
+            {
+                cfgBuf[got] = '\0';
+                const char* p = strstr(cfgBuf, "\ngame");
+                if (!p && strncmp(cfgBuf, "game", 4) == 0) p = cfgBuf;
+                if (p)
+                {
+                    const char* eq = strchr(p, '=');
+                    if (eq)
+                    {
+                        ++eq;
+                        while (*eq == ' ' || *eq == '\t') ++eq;
+                        if (strncmp(eq, "sandbox", 7) == 0) useSandbox = true;
+                    }
+                }
+            }
+            CloseHandle(hCfg);
+        }
+    }
+
+    IGame360* g_activeGame = useSandbox
+        ? DemoSandbox360::GetInstance()
+        : StalkerGame360::GetInstance();
+    g_activeGame->OnInit();
+    Log360::Write("[ENGINE] Active game: %s", g_activeGame->GetName());
 
     if (!Audio360::Init())
     {
@@ -161,23 +197,13 @@ void __cdecl main()
     static const FLOAT SPLASH_DURATION  = 3.5f;
     static const FLOAT SPLASH_FADE_IN   = 0.8f;
     static const FLOAT SPLASH_FADE_OUT  = 0.8f;
-    // Aurora hands the launch A/START press over to the title, so the first
-    // Input360::Update() can still see it as a fresh press. 0.35 s debounce
-    // keeps the intro from being eaten by that phantom button press.
-    static const FLOAT SPLASH_SKIP_WAIT = 0.35f;
+    static const FLOAT SPLASH_SKIP_WAIT = 0.40f;
 
-    if (splashTex != NULL)
+    Log360::Write("[SPLASH] Started (path=game:\\Data\\Splash\\xenray_logo.t360, loaded=%d)",
+                  (splashTex != NULL) ? 1 : 0);
+    if (splashTex == NULL)
     {
-        // Complete silence on splash intro (menu music starts in MenuEnter)
-        Log360::Write("[SPLASH] Audio: silent by design");
-    }
-    else
-    {
-        // no logo to show: skip the sting; the SoC-style menu owns the screen next
-        Log360::Write("[SPLASH] Audio load/play result: skipped (texture load failed)");
-        Log360::Write("[SPLASH] Exiting (reason: load failed)");
-        MenuEnter(menu);
-        gameState = CordonScene::STATE_MAIN_MENU;
+        Log360::Write("[SPLASH] Fallback black splash active (texture missing)");
     }
 
     LARGE_INTEGER freq, prevTime, currTime;
@@ -206,6 +232,44 @@ void __cdecl main()
         smoothDt = LerpF(smoothDt, rawDt, 0.35f);
         if (smoothDt > 0.05f) smoothDt = 0.05f;
         FLOAT dt = smoothDt;
+
+        // Generic cross-genre sandbox loop (zero S.T.A.L.K.E.R. code paths)
+        if (useSandbox)
+        {
+            Input360::Update();
+            if (Input360::IsHeld(XINPUT_GAMEPAD_BACK) && Input360::IsHeld(XINPUT_GAMEPAD_START))
+            {
+                g_activeGame->OnShutdown();
+                Input360::Shutdown();
+                Renderer360::Shutdown();
+                Audio360::Shutdown();
+                Log360::Shutdown();
+                XLaunchNewImage("", 0);
+            }
+            if (Input360::IsPressed(XINPUT_GAMEPAD_BACK))
+            {
+                DebugOverlay360::Toggle();
+            }
+
+            FLOAT telA = 1.0f - expf(-6.0f * rawDt);
+            smoothFrameMs = LerpF(smoothFrameMs, rawDt * 1000.0f, telA);
+            smoothFps     = LerpF(smoothFps, 1.0f / rawDt, telA);
+
+            g_activeGame->OnUpdate(dt);
+            g_activeGame->OnRender3D();
+            g_activeGame->OnRenderHUD();
+            Renderer360::EndFrame(true);
+
+            DWORD sbCalls = 0, sbTris = 0;
+            FLOAT sbPresent = 0.0f;
+            Renderer360::TakeFrameStats(sbCalls, sbTris, sbPresent);
+            float cx = 0.0f, cy = 0.0f, cz = 0.0f, cyaw = 0.0f, cpitch = 0.0f;
+            DemoSandbox360::GetCameraState(cx, cy, cz, cyaw, cpitch);
+            DebugOverlay360::Update(
+                rawDt, smoothFps, smoothFrameMs, g_activeGame->GetName(),
+                XMFLOAT3(cx, cy, cz), cyaw, cpitch, sbCalls, sbTris);
+            continue;
+        }
         if (gameState == CordonScene::STATE_SPLASH_INTRO)
         {
             Input360::Update();
@@ -329,7 +393,10 @@ void __cdecl main()
                         CordonScene::Init();
                         LevelManager360::LoadTransitions();
                         LevelManager360::LogMemoryAudit();
-                        Cutscene360::StartIntro();
+                        if (!VideoPlayer360::Play("game:\\Data\\Video\\intro_truck.wmv"))
+                        {
+                            Cutscene360::StartIntro();
+                        }
                         menu.startGame = true;
                         break;
 
@@ -406,10 +473,27 @@ void __cdecl main()
         if (gameState == CordonScene::STATE_PLAYING)
         {
             elapsedSec += (DOUBLE)rawDt;
-            if (Cutscene360::IsActive())
+            if (Input360::IsPressed(XINPUT_GAMEPAD_BACK) && !Input360::IsHeld(XINPUT_GAMEPAD_START))
+            {
+                DebugOverlay360::Toggle();
+            }
+            if (VideoPlayer360::IsPlaying())
             {
                 Viewmodel360::SetVisible(false);
                 if (Input360::IsPressed(XINPUT_GAMEPAD_START) || Input360::IsPressed(XINPUT_GAMEPAD_A))
+                {
+                    VideoPlayer360::Skip();
+                }
+                if (!VideoPlayer360::Update(dt))
+                {
+                    Cutscene360::StartIntro();
+                }
+            }
+            else if (Cutscene360::IsActive())
+            {
+                Viewmodel360::SetVisible(false);
+                if ((Input360::IsPressed(XINPUT_GAMEPAD_START) || Input360::IsPressed(XINPUT_GAMEPAD_A)) &&
+                    Cutscene360::CanSkip())
                 {
                     Cutscene360::SkipIntro();
                     Input360::SuppressPressed(XINPUT_GAMEPAD_START | XINPUT_GAMEPAD_A);
@@ -427,6 +511,20 @@ void __cdecl main()
                 if (Input360::IsPressed(XINPUT_GAMEPAD_A))         Dialogue360::Confirm();
                 if (Input360::IsPressed(XINPUT_GAMEPAD_B))         Dialogue360::Close();
             }
+            else if (Combat360::IsPlayerDead())
+            {
+                Viewmodel360::SetVisible(false);
+                Input360::SetGameplayLocked(true);
+                if (Input360::IsHeld(XINPUT_GAMEPAD_A))
+                {
+                    Combat360::Respawn();
+                    PlayerWeapon360::Teleport(-246.70f, -23.10f, -134.10f, 1.5708f);
+                    PlayerWeapon360::SetPitch(0.0f);
+                    Input360::SetGameplayLocked(false);
+                    Input360::SuppressPressed(XINPUT_GAMEPAD_A);
+                }
+                Combat360::Update(dt, PlayerWeapon360::GetPos());
+            }
             else
             {
                 Viewmodel360::SetVisible(true);
@@ -436,8 +534,17 @@ void __cdecl main()
                 bool sprinting = Input360::IsHeld(XINPUT_GAMEPAD_LEFT_THUMB);
                 Viewmodel360::SetSprinting(sprinting);
                 FLOAT moveSpd = sqrtf(msx * msx + msy * msy) * (sprinting ? 7.0f : 4.2f);
-                if (Input360::IsPressed(XINPUT_GAMEPAD_X)) Viewmodel360::TriggerReload(1.8f);
-                if (Input360::IsFirePressed())             Viewmodel360::TriggerRecoil(1.0f);
+                const XMFLOAT3 pPos = PlayerWeapon360::GetPos();
+                if (Input360::IsPressed(XINPUT_GAMEPAD_X)) Combat360::StartReload();
+                if (Input360::IsFirePressed())
+                {
+                    const FLOAT yaw   = PlayerWeapon360::GetFinalYaw();
+                    const FLOAT pitch = PlayerWeapon360::GetFinalPitch();
+                    const FLOAT cp = cosf(pitch);
+                    XMFLOAT3 fireDir(sinf(yaw) * cp, sinf(pitch), cosf(yaw) * cp);
+                    Combat360::FireShot(pPos, fireDir);
+                }
+                Combat360::Update(dt, pPos);
                 Viewmodel360::Update(dt, moveSpd, lsx, lsy);
                 NpcAnim360::Update(0, dt, 5.0f);
             }
@@ -479,6 +586,16 @@ void __cdecl main()
         DWORD perfCalls = 0, perfTris = 0;
         FLOAT perfPresentMs = 0.0f;
         Renderer360::TakeFrameStats(perfCalls, perfTris, perfPresentMs);
+        DebugOverlay360::Update(
+            rawDt,
+            smoothFps,
+            smoothFrameMs,
+            g_activeGame ? g_activeGame->GetName() : "None",
+            PlayerWeapon360::GetPos(),
+            PlayerWeapon360::GetFinalYaw(),
+            PlayerWeapon360::GetFinalPitch(),
+            perfCalls,
+            perfTris);
         static FLOAT s_PerfAccum  = 0.0f;
         static FLOAT s_PerfSumMs  = 0.0f;
         static FLOAT s_PerfMaxMs  = 0.0f;

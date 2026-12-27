@@ -7,6 +7,7 @@
 #include <string.h>
 #include "Engine/Dialogue360.h"
 #include "Engine/NpcAnim360.h"
+#include "Engine/QuestFlow360.h"
 #include "Engine/Log360.h"
 
 namespace Dialogue360
@@ -155,11 +156,22 @@ namespace Dialogue360
     void SetFlag(const char* flagName)
     {
         if (!flagName || !flagName[0] || strcmp(flagName, "-") == 0) return;
-        if (HasFlag(flagName)) return;
+        if (HasFlag(flagName))
+        {
+            if (strcmp(flagName, "met_sidorovich") == 0)
+            {
+                QuestFlow360::TryTurnIn();
+            }
+            return;
+        }
         if (g_FlagCount < MAX_FLAGS)
         {
             strncpy_s(g_Flags[g_FlagCount], sizeof(g_Flags[0]), flagName, sizeof(g_Flags[0]) - 1);
             g_FlagCount++;
+            if (strcmp(flagName, "met_sidorovich") == 0)
+            {
+                QuestFlow360::Accept();
+            }
         }
     }
 

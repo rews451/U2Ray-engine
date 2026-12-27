@@ -15,6 +15,9 @@
 #include "Engine/Renderer360.h"
 #include "Engine/Dialogue360.h"
 #include "Engine/Cutscene360.h"
+#include "Engine/Combat360.h"
+#include "Engine/QuestFlow360.h"
+#include "Engine/DebugOverlay360.h"
 
 namespace Hud360
 {
@@ -1006,7 +1009,94 @@ namespace Hud360
             RenderCircularRadar(dev, s);
         }
 
-        // 6a. Real-time intro cutscene fade-in & subtitles (Cutscene360)
+        // 6-overlay. Zero-alloc developer telemetry overlay (Back button)
+        {
+            const DebugOverlay360::TelemetrySnapshot& ov = DebugOverlay360::GetSnapshot();
+            if (ov.enabled)
+            {
+                const FLOAT ox = (FLOAT)screenW - 358.0f;
+                const FLOAT oy = 18.0f;
+                DrawSolidRect(dev, ox, oy, 340.0f, 112.0f, 0.02f, 0.03f, 0.04f, 0.80f);
+                sprintf_s(txtBuf, sizeof(txtBuf), "GAME: %s", ov.gameName ? ov.gameName : "None");
+                DrawText(dev, ox + 10.0f, oy + 8.0f,  1.4f, 0.96f, 0.82f, 0.36f, 0.95f, txtBuf);
+                sprintf_s(txtBuf, sizeof(txtBuf), "FPS %.1f  (%.1f ms)", ov.fps, ov.frameMs);
+                DrawText(dev, ox + 10.0f, oy + 28.0f, 1.4f, 0.72f, 0.94f, 0.70f, 0.95f, txtBuf);
+                sprintf_s(txtBuf, sizeof(txtBuf), "RAM FREE %lu / %lu MB", (unsigned long)ov.freeRamMB, (unsigned long)ov.totalRamMB);
+                DrawText(dev, ox + 10.0f, oy + 48.0f, 1.4f, 0.68f, 0.88f, 0.94f, 0.95f, txtBuf);
+                sprintf_s(txtBuf, sizeof(txtBuf), "CAM %.1f %.1f %.1f | %.2f/%.2f",
+                    ov.camPos.x, ov.camPos.y, ov.camPos.z, ov.camYaw, ov.camPitch);
+                DrawText(dev, ox + 10.0f, oy + 68.0f, 1.3f, 0.84f, 0.84f, 0.80f, 0.95f, txtBuf);
+                sprintf_s(txtBuf, sizeof(txtBuf), "DC %lu  TRIS %lu",
+                    (unsigned long)ov.drawCalls, (unsigned long)ov.tris);
+                DrawText(dev, ox + 10.0f, oy + 88.0f, 1.4f, 0.92f, 0.78f, 0.62f, 0.95f, txtBuf);
+            }
+        }
+
+        // 6-quest. Compact objective tracker (QuestFlow360)
+        if (!s.isDead && !s.isPaused && !Cutscene360::IsActive())
+        {
+            const char* obj = QuestFlow360::GetObjectiveText();
+            if (obj && obj[0])
+            {
+                DrawSolidRect(dev, 36.0f, 162.0f, 340.0f, 30.0f, 0.02f, 0.04f, 0.03f, 0.72f);
+                DrawText(dev, 46.0f, 169.0f, 1.4f, 0.96f, 0.82f, 0.36f, 0.95f, obj);
+            }
+        }
+        if (Combat360::GetHitmarkerTimer() > 0.0f && !s.isDead && !Combat360::IsPlayerDead() && !s.isPaused)
+        {
+            const bool isKill = Combat360::WasLastHitKill();
+            const FLOAT mr = isKill ? 1.0f : 0.96f;
+            const FLOAT mg = isKill ? 0.22f : 0.96f;
+            const FLOAT mb = isKill ? 0.22f : 0.96f;
+            DrawSolidRect(dev, cx - 12.0f, cy - 1.5f, 8.0f, 3.0f, mr, mg, mb, 0.95f);
+            DrawSolidRect(dev, cx +  4.0f, cy - 1.5f, 8.0f, 3.0f, mr, mg, mb, 0.95f);
+            DrawSolidRect(dev, cx -  1.5f, cy - 12.0f, 3.0f, 8.0f, mr, mg, mb, 0.95f);
+            DrawSolidRect(dev, cx -  1.5f, cy +  4.0f, 3.0f, 8.0f, mr, mg, mb, 0.95f);
+        }
+
+        // Compact Combat360 HP bar + ammo readout next to bottom-right panel
+        if (!s.isDead && !Combat360::IsPlayerDead() && !s.isPaused && !Cutscene360::IsActive())
+        {
+            const int   hp    = Combat360::GetPlayerHp();
+            const int   maxHp = Combat360::GetPlayerMaxHp();
+            const FLOAT frac  = ClampF((FLOAT)hp / (FLOAT)(maxHp > 0 ? maxHp : 100), 0.0f, 1.0f);
+            const FLOAT bx = rx;
+            const FLOAT by = ry - 36.0f;
+            DrawSolidRect(dev, bx, by, 296.0f, 30.0f, 0.03f, 0.04f, 0.03f, 0.80f);
+            DrawSolidRect(dev, bx + 10.0f, by + 18.0f, 146.0f, 6.0f, 0.18f, 0.08f, 0.08f, 0.90f);
+            DrawSolidRect(dev, bx + 10.0f, by + 18.0f, 146.0f * frac, 6.0f, 0.88f, 0.22f, 0.18f, 0.95f);
+            sprintf_s(txtBuf, sizeof(txtBuf), "HP %d/%d", hp, maxHp);
+            DrawText(dev, bx + 10.0f, by + 4.0f, 1.3f, 0.96f, 0.82f, 0.80f, 0.95f, txtBuf);
+            if (Combat360::IsReloading())
+            {
+                DrawText(dev, bx + 168.0f, by + 8.0f, 1.3f, 0.96f, 0.72f, 0.24f, 0.95f, "ПЕРЕЗАРЯДКА");
+            }
+            else
+            {
+                sprintf_s(txtBuf, sizeof(txtBuf), "ПТ %d/%d", Combat360::GetAmmoInMag(), Combat360::GetAmmoReserve());
+                DrawText(dev, bx + 168.0f, by + 8.0f, 1.4f, 0.94f, 0.86f, 0.56f, 0.95f, txtBuf);
+            }
+        }
+
+        // Red damage flash vignette on enemy hit
+        {
+            const FLOAT dmgT = Combat360::GetDamageFlashTimer();
+            if (dmgT > 0.005f)
+            {
+                const FLOAT a = ClampF(dmgT / 0.35f, 0.0f, 1.0f) * 0.42f;
+                DrawSolidRect(dev, 0.0f, 0.0f, (FLOAT)screenW, (FLOAT)screenH, 0.85f, 0.06f, 0.06f, a);
+            }
+        }
+
+        // Death overlay & fast restart prompt (Combat360)
+        if (Combat360::IsPlayerDead() && !s.isPaused)
+        {
+            DrawSolidRect(dev, 0.0f, 0.0f, (FLOAT)screenW, (FLOAT)screenH, 0.04f, 0.00f, 0.00f, 0.78f);
+            DrawCenteredText(dev, cx, cy - 30.0f, 4.0f, 0.92f, 0.16f, 0.14f, 1.0f, "ВЫ ПОГИБЛИ");
+            DrawCenteredText(dev, cx, cy + 28.0f, 2.0f, 0.92f, 0.90f, 0.84f, 0.95f, "Нажмите [A] для рестарта");
+        }
+
+        // 6a. Real-time intro cutscene fade-in, lightning flash & subtitles (Cutscene360)
         if (Cutscene360::IsActive())
         {
             XMFLOAT3 cPos, cTgt;
@@ -1015,7 +1105,13 @@ namespace Hud360
             if (fadeAlpha < 0.99f)
             {
                 DrawSolidRect(dev, 0.0f, 0.0f, (FLOAT)screenW, (FLOAT)screenH,
-                    0.0f, 0.0f, 0.0f, 1.0f - fadeAlpha);
+                    0.02f, 0.03f, 0.055f, 1.0f - fadeAlpha);
+            }
+            const FLOAT flashAlpha = Cutscene360::GetFlashAlpha();
+            if (flashAlpha > 0.01f)
+            {
+                DrawSolidRect(dev, 0.0f, 0.0f, (FLOAT)screenW, (FLOAT)screenH,
+                    0.78f, 0.88f, 1.00f, flashAlpha);
             }
             const char* sub = Cutscene360::GetCurrentSubtitle();
             if (sub && sub[0])
@@ -1214,22 +1310,7 @@ namespace Hud360
             DrawCenteredText(dev, cx, cy + 100.0f, 1.8f, 0.98f, 0.86f, 0.34f, 0.98f, s.promptText);
         }
 
-        // 6d. Bottom-Center Dialogue / PDA Notification Banner
-        if (s.showDialog && !s.isDead && !s.isPaused && !s.tradeMenuOpen)
-        {
-            const FLOAT dw = 720.0f;
-            const FLOAT dx = cx - dw * 0.5f;
-            const FLOAT dy = (FLOAT)screenH - 190.0f;
-            DrawSolidRect(dev, dx, dy, dw, 58.0f, 0.03f, 0.05f, 0.04f, 0.86f);
-            DrawCenteredText(dev, cx, dy + 11.0f, 1.5f, 0.96f, 0.84f, 0.38f, 0.98f, s.dialogLine1);
-            DrawCenteredText(dev, cx, dy + 34.0f, 1.5f, 0.88f, 0.92f, 0.84f, 0.95f, s.dialogLine2);
-        }
-
-        // 6e. Rookie Village NPC dialogue window (prompt itself uses 6c)
-        if (s.npcDialogOpen && !s.isDead && !s.isPaused && !s.tradeMenuOpen)
-        {
-            RenderNpcDialog(dev, screenW, screenH, s);
-        }
+        // 6d/6e. Legacy dialogue banners disabled — Dialogue360 owns the UI now.
 
         // 6f. Sector location banner (after a portal transition)
         if (s.locationTimer > 0.0f && s.locationName[0] != '\0' && !s.isDead && !s.isPaused && !s.cutscene)

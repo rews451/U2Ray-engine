@@ -1200,6 +1200,11 @@ namespace CordonReal360
         dev->SetPixelShaderConstantF(0,   (const FLOAT*)&objCol, 1);
         dev->SetPixelShaderConstantF(11,  (const FLOAT*)&flashZero, 1);
 
+        DWORD oldCull = 0;
+        dev->GetRenderState(D3DRS_CULLMODE, &oldCull);
+        dev->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+
+        int wallsDrawn = 0;
         for (int i = 0; i < g_ChunkCount; ++i)
         {
             const RealChunk& c = g_Chunks[i];
@@ -1214,6 +1219,7 @@ namespace CordonReal360
             if (BoxDistSqToPoint(c.bmin, c.bmax, camPos) <= MAIN_MAX_DIST_SQ &&
                 IsBoxInFrustum(c.bmin, c.bmax, planes))
             {
+                wallsDrawn++;
                 continue;
             }
 
@@ -1225,6 +1231,16 @@ namespace CordonReal360
             dev->SetIndices(c.ib);
             dev->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, 0, c.vertexCount, 0, c.primCount);
             Renderer360::AddFrameStats(1, c.primCount);
+            wallsDrawn++;
+        }
+
+        dev->SetRenderState(D3DRS_CULLMODE, oldCull);
+
+        static bool s_LoggedBunker = false;
+        if (!s_LoggedBunker)
+        {
+            s_LoggedBunker = true;
+            Log360::Write("[BUNKER] Walls drawn=%d, CullMode=%d", wallsDrawn, (int)D3DCULL_NONE);
         }
     }
 
