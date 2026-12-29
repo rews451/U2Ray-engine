@@ -1,34 +1,44 @@
-# Build artifacts & temp files
-*.bak
+# Game resources & external binary assets
+*.db*
+gamedata/
+*.dds
+*.ogg
+*.wav
+U2RayEngine/Data/Textures/
+U2RayEngine/Data/Sounds/*.wav
+U2RayEngine/Data/Assets/*.t360
+U2RayEngine/Data/Assets/*.m360
+
+# Build artifacts & IDE temp files
+Build/
+Build_PC/
+Release/
+Debug/
+U2RayEngine/Release/
+U2RayEngine/Debug/
 *.obj
 *.pdb
 *.ilk
 *.idb
 *.ipch
 *.sdf
+*.opensdf
 *.suo
+*.user
 *.tlog
-*.log
 *.xex
+*.log
+*.bak
+u2ray_log.txt
 stalker_log.txt
-__pycache__/
-*.pyc
 .deploy_manifest.json
 .texture_cache.json
 
-# Heavy local directories / binaries
+# Python cache
+__pycache__/
+*.pyc
+
+# Heavy local directories / backups
 %BK%/
 AssetsRaw/
 Backups/
-Build/
-Build_PC/
-Stalker360_Native/Release/
-Stalker360_Native/Debug/
-Stalker360_Native/Data/CordonReal/Meshes/
-Stalker360_Native/Data/CordonReal/Textures/
-Stalker360_Native/Data/CordonReal/village_heightmap.bin
-Stalker360_Native/Data/Sounds/*.wav
-Stalker360_Native/Data/Splash/*.t360
-Stalker360_Native/Data/Menu/*.t360
-Stalker360_Native/Data/Assets/*.t360
-Stalker360_Native/Data/Assets/*.m360

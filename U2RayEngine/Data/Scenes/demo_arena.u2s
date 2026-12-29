@@ -1,0 +1,32 @@
+# U2Ray Engine Scene (.u2s) — Open Arena (Sunset Sky + .u2m Meshes)
+# Commands: ambient / sun / sky / point_light / box / mesh / spawn
+
+ambient 0.22 0.24 0.32
+sun -0.60 0.42 0.68 0.98 0.70 0.42
+sky 0.08 0.14 0.32 0.68 0.42 0.28
+spawn 0.0 1.7 -18.0
+
+# Perimeter point lights
+point_light -12.0 5.0 0.0 20.0 1.00 0.58 0.28
+point_light 12.0 5.0 0.0 20.0 0.38 0.72 1.00
+point_light 0.0 5.0 14.0 22.0 0.95 0.86 0.45
+point_light 0.0 4.0 -8.0 16.0 0.52 0.92 0.68
+
+# Large open slab
+box 0.0 -0.25 0.0 48.0 0.5 48.0 0.42 0.44 0.46 1
+
+# Detailed fluted .u2m pillars at arena corners
+mesh -12.0 0.0 -10.0 1.1 1.2 1.1 0.0 0.72 0.70 0.66 game:\Data\Meshes\pillar.u2m 2
+mesh 12.0 0.0 -10.0 1.1 1.2 1.1 0.0 0.72 0.70 0.66 game:\Data\Meshes\pillar.u2m 2
+mesh -12.0 0.0 10.0 1.1 1.2 1.1 0.0 0.72 0.70 0.66 game:\Data\Meshes\pillar.u2m 2
+mesh 12.0 0.0 10.0 1.1 1.2 1.1 0.0 0.72 0.70 0.66 game:\Data\Meshes\pillar.u2m 2
+
+# Chamfered .u2m crates clustered near center
+mesh -1.6 0.7 -2.0 1.4 1.4 1.4 0.28 0.86 0.64 0.36 game:\Data\Meshes\crate.u2m 3
+mesh 1.6 0.7 -1.6 1.4 1.4 1.4 -0.45 0.76 0.56 0.34 game:\Data\Meshes\crate.u2m 3
+mesh 0.0 1.9 -1.8 1.1 1.1 1.1 0.72 0.58 0.76 0.82 game:\Data\Meshes\crate.u2m 4
+
+# Perimeter walls
+box 0.0 2.2 14.0 8.0 4.4 1.8 0.54 0.52 0.56 2
+box -18.0 1.4 0.0 1.8 2.8 9.0 0.58 0.52 0.46 2
+box 18.0 1.4 0.0 1.8 2.8 9.0 0.58 0.52 0.46 2
