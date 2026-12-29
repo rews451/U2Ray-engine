@@ -155,7 +155,7 @@
     <ClInclude Include="Game\DemoSandbox360.h" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Shaders\CordonShader.hlsl" />
+    <None Include="Shaders\U2RayShader.hlsl" />
     <None Include="Data\game_config.txt" />
     <None Include="Data\Scenes\demo_room.u2s" />
     <None Include="Data\Scenes\demo_arena.u2s" />
