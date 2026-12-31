@@ -119,6 +119,13 @@ namespace Hud360
         int      anomalyCount;
         XMFLOAT3 anomalyPositions[MAX_HUD_ANOMALY_PIPS];
         int      anomalyTypes[MAX_HUD_ANOMALY_PIPS];
+
+        // Minimalist action HUD (separate from BACK debug overlay)
+        bool     showGameHud;
+        int      score;
+        int      combo;
+        int      targetsLeft;
+        int      targetsTotal;
     };
 
     void Render(
@@ -130,7 +137,7 @@ namespace Hud360
         UINT screenH,
         const HudState& state);
 
-    // STATE_MAIN_MENU (SoC 2007 style): the backdrop quad is drawn by Renderer360,
+    // Optional main menu backdrop state
     // this pass renders the amber-gray text block on top of it.
     struct MainMenuState
     {

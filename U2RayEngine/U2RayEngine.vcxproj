@@ -119,6 +119,7 @@
     <ClCompile Include="Engine\Physics360.cpp" />
     <ClCompile Include="Engine\Particles360.cpp" />
     <ClCompile Include="Engine\ParticlePool360.cpp" />
+    <ClCompile Include="Engine\TargetPool360.cpp" />
     <ClCompile Include="Engine\Hud360.cpp" />
     <ClCompile Include="Engine\Stream360.cpp" />
     <ClCompile Include="Game\DemoSandbox360.cpp" />
@@ -150,6 +151,7 @@
     <ClInclude Include="Engine\Physics360.h" />
     <ClInclude Include="Engine\Particles360.h" />
     <ClInclude Include="Engine\ParticlePool360.h" />
+    <ClInclude Include="Engine\TargetPool360.h" />
     <ClInclude Include="Engine\Hud360.h" />
     <ClInclude Include="Engine\Stream360.h" />
     <ClInclude Include="Game\DemoSandbox360.h" />
@@ -159,6 +161,7 @@
     <None Include="Data\game_config.txt" />
     <None Include="Data\Scenes\demo_room.u2s" />
     <None Include="Data\Scenes\demo_arena.u2s" />
+    <None Include="Data\Scenes\proving_ground.u2s" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />

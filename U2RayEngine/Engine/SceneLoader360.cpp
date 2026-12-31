@@ -10,6 +10,7 @@
 #include <math.h>
 #include "Engine/SceneLoader360.h"
 #include "Engine/MeshLoader360.h"
+#include "Engine/TargetPool360.h"
 #include "Engine/Entity360.h"
 #include "Engine/Physics360.h"
 #include "Engine/Log360.h"
@@ -46,6 +47,9 @@ namespace SceneLoader360
         g_Scene.sunColor   = XMFLOAT3(0.80f, 0.82f, 0.85f);
         g_Scene.skyZenith  = XMFLOAT3(0.16f, 0.30f, 0.56f);
         g_Scene.skyHorizon = XMFLOAT3(0.46f, 0.56f, 0.68f);
+        g_Scene.fogColor   = g_Scene.skyHorizon;
+        g_Scene.fogStart   = 26.0f;
+        g_Scene.fogEnd     = 115.0f;
         g_Scene.spawnPos   = XMFLOAT3(0.0f, 1.7f, -10.0f);
     }
 
@@ -102,6 +106,9 @@ namespace SceneLoader360
         g_Scene.sunColor   = XMFLOAT3(0.82f, 0.84f, 0.88f);
         g_Scene.skyZenith  = XMFLOAT3(0.18f, 0.34f, 0.62f);
         g_Scene.skyHorizon = XMFLOAT3(0.56f, 0.66f, 0.78f);
+        g_Scene.fogColor   = g_Scene.skyHorizon;
+        g_Scene.fogStart   = 20.0f;
+        g_Scene.fogEnd     = 90.0f;
         g_Scene.spawnPos   = XMFLOAT3(0.0f, 1.7f, -10.5f);
 
         AddLight(-6.0f, 4.2f,  2.0f, 16.0f, 1.00f, 0.82f, 0.58f);
@@ -118,6 +125,49 @@ namespace SceneLoader360
         AddBox( 5.0f, 1.1f,  2.0f, 2.2f, 2.2f, 2.2f, 0.42f, 0.66f, 0.86f, 2);
         AddMesh(-2.5f, 0.6f, -3.5f, 1.2f, 1.2f, 1.2f, 0.35f, 0.90f, 0.76f, 0.34f, "game:\\Data\\Meshes\\crate.u2m", 3);
         AddMesh( 2.5f, 0.7f, -4.0f, 1.4f, 1.4f, 1.4f, -0.50f, 0.56f, 0.78f, 0.52f, "game:\\Data\\Meshes\\crate.u2m", 3);
+        TargetPool360::AddTarget(-4.0f, 2.2f,  6.0f, 1.0f, 70, 0);
+        TargetPool360::AddTarget( 0.0f, 2.6f,  7.0f, 1.1f, 70, 0);
+        TargetPool360::AddTarget( 4.0f, 2.2f,  6.0f, 1.0f, 70, 1);
+    }
+
+    static void BuildFallbackProvingGround()
+    {
+        ResetScene("proving_ground.u2s");
+        g_Scene.ambient    = XMFLOAT3(0.26f, 0.30f, 0.36f);
+        g_Scene.sunDir     = XMFLOAT3(0.48f, 0.72f, -0.50f);
+        g_Scene.sunColor   = XMFLOAT3(0.96f, 0.86f, 0.72f);
+        g_Scene.skyZenith  = XMFLOAT3(0.14f, 0.28f, 0.56f);
+        g_Scene.skyHorizon = XMFLOAT3(0.58f, 0.64f, 0.74f);
+        g_Scene.fogColor   = g_Scene.skyHorizon;
+        g_Scene.fogStart   = 28.0f;
+        g_Scene.fogEnd     = 115.0f;
+        g_Scene.spawnPos   = XMFLOAT3(0.0f, 1.7f, -24.0f);
+
+        AddLight(  0.0f, 7.2f,   0.0f, 24.0f, 1.00f, 0.90f, 0.68f);
+        AddLight(-14.0f, 5.0f, -10.0f, 20.0f, 0.42f, 0.76f, 1.00f);
+        AddLight( 14.0f, 5.0f, -10.0f, 20.0f, 1.00f, 0.60f, 0.32f);
+        AddLight(  0.0f, 5.0f,  22.0f, 22.0f, 0.72f, 0.94f, 0.76f);
+
+        AddBox(0.0f, -0.25f, 0.0f, 64.0f, 0.5f, 64.0f, 0.44f, 0.46f, 0.50f, 1);
+        AddBox(0.0f,  0.40f, 0.0f, 14.0f, 0.8f, 14.0f, 0.58f, 0.60f, 0.64f, 2);
+        AddBox(0.0f,  2.4f,  31.5f, 64.0f, 4.8f, 1.2f, 0.52f, 0.54f, 0.58f, 2);
+        AddBox(0.0f,  2.4f, -31.5f, 64.0f, 4.8f, 1.2f, 0.52f, 0.54f, 0.58f, 2);
+        AddBox(-31.5f, 2.4f, 0.0f, 1.2f, 4.8f, 64.0f, 0.50f, 0.52f, 0.56f, 2);
+        AddBox( 31.5f, 2.4f, 0.0f, 1.2f, 4.8f, 64.0f, 0.50f, 0.52f, 0.56f, 2);
+
+        AddMesh(-5.2f, 0.8f, -5.2f, 1.1f, 1.25f, 1.1f, 0.0f, 0.78f, 0.76f, 0.72f, "game:\\Data\\Meshes\\pillar.u2m", 2);
+        AddMesh( 5.2f, 0.8f, -5.2f, 1.1f, 1.25f, 1.1f, 0.0f, 0.78f, 0.76f, 0.72f, "game:\\Data\\Meshes\\pillar.u2m", 2);
+        AddMesh(-5.2f, 0.8f,  5.2f, 1.1f, 1.25f, 1.1f, 0.0f, 0.78f, 0.76f, 0.72f, "game:\\Data\\Meshes\\pillar.u2m", 2);
+        AddMesh( 5.2f, 0.8f,  5.2f, 1.1f, 1.25f, 1.1f, 0.0f, 0.78f, 0.76f, 0.72f, "game:\\Data\\Meshes\\pillar.u2m", 2);
+
+        for (int i = 0; i < 8; ++i)
+        {
+            FLOAT ang = (6.2831853f * (FLOAT)i) / 8.0f + 0.25f;
+            TargetPool360::AddTarget(cosf(ang) * 10.5f, 2.4f, sinf(ang) * 10.5f, 1.05f, 70, 0);
+        }
+        TargetPool360::AddTarget(0.0f, 3.4f, 0.0f, 1.45f, 120, 0);
+        TargetPool360::AddTarget(-4.0f, 1.9f, -15.5f, 1.10f, 70, 1);
+        TargetPool360::AddTarget( 4.0f, 1.9f, -15.5f, 1.10f, 70, 1);
     }
 
     static void BuildFallbackArena()
@@ -128,6 +178,9 @@ namespace SceneLoader360
         g_Scene.sunColor   = XMFLOAT3(0.98f, 0.70f, 0.42f);
         g_Scene.skyZenith  = XMFLOAT3(0.08f, 0.14f, 0.32f);
         g_Scene.skyHorizon = XMFLOAT3(0.68f, 0.42f, 0.28f);
+        g_Scene.fogColor   = g_Scene.skyHorizon;
+        g_Scene.fogStart   = 22.0f;
+        g_Scene.fogEnd     = 95.0f;
         g_Scene.spawnPos   = XMFLOAT3(0.0f, 1.7f, -18.0f);
 
         AddLight(-12.0f, 5.0f,  0.0f, 20.0f, 1.00f, 0.58f, 0.28f);
@@ -151,6 +204,9 @@ namespace SceneLoader360
         AddBox(  0.0f, 2.2f,  14.0f, 8.0f, 4.4f, 1.8f, 0.54f, 0.52f, 0.56f, 2);
         AddBox(-18.0f, 1.4f,   0.0f, 1.8f, 2.8f, 9.0f, 0.58f, 0.52f, 0.46f, 2);
         AddBox( 18.0f, 1.4f,   0.0f, 1.8f, 2.8f, 9.0f, 0.58f, 0.52f, 0.46f, 2);
+        TargetPool360::AddTarget(-5.0f, 2.4f,  6.0f, 1.0f, 70, 0);
+        TargetPool360::AddTarget( 0.0f, 3.0f,  8.0f, 1.2f, 100, 0);
+        TargetPool360::AddTarget( 5.0f, 2.4f,  6.0f, 1.0f, 70, 1);
     }
 
     static void SyncEntities()
@@ -217,6 +273,7 @@ namespace SceneLoader360
     {
         const DWORD ramBefore = QueryFreeRamMB();
         MeshLoader360::UnloadAll();
+        TargetPool360::Clear();
         bool loadedFromFile = false;
 
         if (path && path[0])
@@ -264,6 +321,21 @@ namespace SceneLoader360
                                 g_Scene.skyZenith  = XMFLOAT3(a, b, c);
                                 g_Scene.skyHorizon = XMFLOAT3(d, e, f);
                             }
+                            else if (sscanf_s(p, "fog %f %f %f %f %f", &a, &b, &c, &d, &e) == 5)
+                            {
+                                g_Scene.fogColor = XMFLOAT3(a, b, c);
+                                g_Scene.fogStart = d;
+                                g_Scene.fogEnd   = (e > d + 1.0f) ? e : (d + 1.0f);
+                            }
+                            else if (strncmp(p, "target ", 7) == 0)
+                            {
+                                int hp = 70, mode = 0;
+                                int tp = sscanf_s(p, "target %f %f %f %f %d %d", &a, &b, &c, &d, &hp, &mode);
+                                if (tp >= 5)
+                                {
+                                    TargetPool360::AddTarget(a, b, c, d, hp, (tp >= 6) ? mode : 0);
+                                }
+                            }
                             else if (sscanf_s(p, "point_light %f %f %f %f %f %f %f", &a, &b, &c, &d, &e, &f, &g) == 7)
                             {
                                 AddLight(a, b, c, d, e, f, g);
@@ -301,17 +373,19 @@ namespace SceneLoader360
 
         if (!loadedFromFile)
         {
-            if (fallbackPresetId == 1) BuildFallbackArena();
-            else                       BuildFallbackRoom();
+            if (fallbackPresetId == 0)      BuildFallbackProvingGround();
+            else if (fallbackPresetId == 2) BuildFallbackArena();
+            else                            BuildFallbackRoom();
         }
 
         SyncEntities();
         const DWORD ramAfter = QueryFreeRamMB();
-        Log360::Write("[SCENE] Loaded %s (%s, %d boxes, %d meshes, %d lights) | free RAM: %lu MB -> %lu MB",
+        Log360::Write("[SCENE] Loaded %s (%s, %d boxes, %d meshes, %d targets, %d lights) | free RAM: %lu MB -> %lu MB",
             g_Scene.name,
             loadedFromFile ? "FILE" : "BUILTIN",
             g_Scene.boxCount,
             g_Scene.meshCount,
+            TargetPool360::GetTotalCount(),
             g_Scene.lightCount,
             (unsigned long)ramBefore,
             (unsigned long)ramAfter);

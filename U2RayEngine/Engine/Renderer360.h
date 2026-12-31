@@ -25,7 +25,7 @@ namespace Renderer360
         int      weatherMode;
         XMFLOAT3 bunkerLampPos;
         XMFLOAT3 campfirePos;
-        // 0 = outdoor, 1 = deep interior (bunker): damps sun / ambient / fog, lamp leads
+        // 0 = outdoor, 1 = deep interior: damps sun / ambient / fog, lamp leads
         FLOAT    interior;
         const GameConfig* cfg;
     };
@@ -83,6 +83,7 @@ namespace Renderer360
     void ExtractFrustumPlanes(const XMMATRIX& viewProj, FrustumPlane outPlanes[6]);
     bool IsAabbInFrustum(const FrustumPlane planes[6], const XMFLOAT3& center, const XMFLOAT3& halfExtents);
     void SetCustomLighting(const XMFLOAT3& sunDir, const XMFLOAT3& sunCol, const XMFLOAT3& ambCol);
+    void SetFog(const XMFLOAT3& fogColor, FLOAT fogStart, FLOAT fogEnd);
     void SetPointLightPair(
         const XMFLOAT3& pos0, FLOAT range0, const XMFLOAT3& col0,
         const XMFLOAT3& pos1, FLOAT range1, const XMFLOAT3& col1);
@@ -128,8 +129,6 @@ namespace Renderer360
     void EndFrame(bool captureStream);
 
     // Optional full-screen splash texture (.t360, alpha fade)
-    // .t360 (DXT1, up to 2048x1024). Loaded before the heavy Cordon load, drawn
-    // unlit full-screen with an alpha fade, released when the splash is done.
     IDirect3DTexture9* LoadSplashTexture(const char* path);
     void ReleaseSplashTexture(IDirect3DTexture9*& tex);
     void RenderSplash(IDirect3DTexture9* tex, FLOAT alpha);
@@ -144,12 +143,12 @@ namespace Renderer360
 
     // [PERF] frame draw statistics for the Main-loop profile log: the renderer
     // counts its own draws (shadow, sky, static world, decals, cubes, viewmodel);
-    // external renderers (real Cordon chunks, NPC meshes) report via AddFrameStats.
+    // Optional external renderer stats hook (TakeFrameStats reads and resets).
     // Batched HUD quads are not counted. TakeFrameStats reads and resets.
     void AddFrameStats(int calls, int prims);
     void TakeFrameStats(DWORD& outCalls, DWORD& outTris, FLOAT& outPresentMs);
 
-    // Shadow pass state for external dynamic casters (CordonNpc360)
+    // Shadow pass state for external dynamic casters
     bool      IsShadowReady();
     XMMATRIX  GetLightViewProj();
 

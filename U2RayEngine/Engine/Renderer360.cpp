@@ -1390,6 +1390,20 @@ namespace Renderer360
         g_pd3dDevice->SetPixelShaderConstantF(5, (const FLOAT*)&cAmbCol, 1);
     }
 
+    void SetFog(const XMFLOAT3& fogColor, FLOAT fogStart, FLOAT fogEnd)
+    {
+        if (!g_pd3dDevice) return;
+        if (fogEnd < fogStart + 1.0f) fogEnd = fogStart + 1.0f;
+        s_FogStart = fogStart;
+        s_FogEnd   = fogEnd;
+
+        const FLOAT span = fogEnd - fogStart;
+        const FLOAT dens = 1.65f / span;
+        XMFLOAT4 cFog(fogColor.x, fogColor.y, fogColor.z, dens);
+        // Xbox 360 D3D9 uses programmable shaders only (PS_World reads fog RGB + density from c6)
+        g_pd3dDevice->SetPixelShaderConstantF(6, (const FLOAT*)&cFog, 1);
+    }
+
     void SetPointLightPair(
         const XMFLOAT3& pos0, FLOAT range0, const XMFLOAT3& col0,
         const XMFLOAT3& pos1, FLOAT range1, const XMFLOAT3& col1)

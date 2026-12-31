@@ -324,8 +324,68 @@ namespace Hud360
         const FLOAT cx = (FLOAT)screenW * 0.5f;
         const FLOAT cy = (FLOAT)screenH * 0.5f;
 
-        // Subtle center reticle dot
-        DrawSolidRect(dev, cx - 2.0f, cy - 2.0f, 4.0f, 4.0f, 0.90f, 0.95f, 0.98f, 0.72f);
+        // Dynamic crosshair (expands on shot/spread)
+        {
+            const FLOAT gap = 6.0f + ClampF(s.spreadHeat, 0.0f, 1.0f) * 14.0f;
+            const FLOAT len = 9.0f;
+            const FLOAT thick = 2.0f;
+            DrawSolidRect(dev, cx - gap - len, cy - thick * 0.5f, len, thick, 0.92f, 0.97f, 1.00f, 0.88f);
+            DrawSolidRect(dev, cx + gap,       cy - thick * 0.5f, len, thick, 0.92f, 0.97f, 1.00f, 0.88f);
+            DrawSolidRect(dev, cx - thick * 0.5f, cy - gap - len, thick, len, 0.92f, 0.97f, 1.00f, 0.88f);
+            DrawSolidRect(dev, cx - thick * 0.5f, cy + gap,       thick, len, 0.92f, 0.97f, 1.00f, 0.88f);
+            DrawSolidRect(dev, cx - 1.5f, cy - 1.5f, 3.0f, 3.0f, 0.45f, 0.90f, 1.00f, 0.95f);
+        }
+
+        // Dynamic hitmarker flash (4 stepped diagonal pips; crimson-gold on kill)
+        if (s.hitMarkerTimer > 0.0f)
+        {
+            FLOAT ha = ClampF(s.hitMarkerTimer * 6.5f, 0.0f, 1.0f);
+            FLOAT hr = s.hitMarkerHeadshot ? 1.00f : 1.00f;
+            FLOAT hg = s.hitMarkerHeadshot ? 0.34f : 0.94f;
+            FLOAT hb = s.hitMarkerHeadshot ? 0.22f : 0.86f;
+            for (int step = 0; step < 3; ++step)
+            {
+                FLOAT d = 7.0f + (FLOAT)step * 3.2f;
+                DrawSolidRect(dev, cx - d - 1.5f, cy - d - 1.5f, 3.0f, 3.0f, hr, hg, hb, ha);
+                DrawSolidRect(dev, cx + d - 1.5f, cy - d - 1.5f, 3.0f, 3.0f, hr, hg, hb, ha);
+                DrawSolidRect(dev, cx - d - 1.5f, cy + d - 1.5f, 3.0f, 3.0f, hr, hg, hb, ha);
+                DrawSolidRect(dev, cx + d - 1.5f, cy + d - 1.5f, 3.0f, 3.0f, hr, hg, hb, ha);
+            }
+        }
+
+        // Minimalist action HUD (separate from BACK debug overlay)
+        if (s.showGameHud)
+        {
+            char gbuf[96];
+            // Bottom-left HP bar
+            const FLOAT hx = 28.0f;
+            const FLOAT hy = (FLOAT)screenH - 68.0f;
+            DrawSolidRect(dev, hx, hy, 224.0f, 44.0f, 0.02f, 0.04f, 0.06f, 0.78f);
+            FLOAT maxHp = (s.maxHealth > 1.0f) ? s.maxHealth : 100.0f;
+            FLOAT hpFrac = ClampF(s.health / maxHp, 0.0f, 1.0f);
+            sprintf_s(gbuf, sizeof(gbuf), "HP  %d", (int)(s.health + 0.5f));
+            DrawText(dev, hx + 12.0f, hy + 8.0f, 1.5f, 0.92f, 0.96f, 0.98f, 0.96f, gbuf);
+            DrawSolidRect(dev, hx + 12.0f, hy + 26.0f, 200.0f, 8.0f, 0.14f, 0.18f, 0.22f, 0.90f);
+            DrawSolidRect(dev, hx + 12.0f, hy + 26.0f, 200.0f * hpFrac, 8.0f, 0.24f, 0.86f, 0.56f, 0.96f);
+
+            // Bottom-right Score / Combo / Targets
+            const FLOAT sx = (FLOAT)screenW - 284.0f;
+            const FLOAT sy = (FLOAT)screenH - 86.0f;
+            DrawSolidRect(dev, sx, sy, 256.0f, 62.0f, 0.02f, 0.04f, 0.06f, 0.78f);
+            sprintf_s(gbuf, sizeof(gbuf), "SCORE: %d", s.score);
+            DrawText(dev, sx + 12.0f, sy + 9.0f, 1.6f, 0.98f, 0.86f, 0.36f, 0.98f, gbuf);
+            if (s.combo > 1)
+            {
+                sprintf_s(gbuf, sizeof(gbuf), "COMBO: x%d", s.combo);
+                DrawText(dev, sx + 12.0f, sy + 29.0f, 1.4f, 1.00f, 0.54f, 0.24f, 0.98f, gbuf);
+            }
+            else
+            {
+                DrawText(dev, sx + 12.0f, sy + 29.0f, 1.4f, 0.62f, 0.70f, 0.76f, 0.86f, "COMBO: x1");
+            }
+            sprintf_s(gbuf, sizeof(gbuf), "TARGETS: %d / %d", s.targetsLeft, s.targetsTotal);
+            DrawText(dev, sx + 12.0f, sy + 46.0f, 1.4f, 0.72f, 0.92f, 1.00f, 0.95f, gbuf);
+        }
 
         // Top banner (scene name / controls)
         if (s.locationName[0] != '\0' && s.locationTimer > 0.0f)

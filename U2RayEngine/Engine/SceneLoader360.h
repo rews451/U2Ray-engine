@@ -8,9 +8,11 @@
 //   ambient r g b
 //   sun dirX dirY dirZ r g b
 //   sky zenithR zenithG zenithB horizonR horizonG horizonB
+//   fog r g b start end
 //   point_light x y z range r g b
 //   box x y z sx sy sz r g b [texture_id]
 //   mesh x y z sx sy sz rotY r g b path.u2m [texture_id]
+//   target x y z scale hp [mode]
 //   spawn x y z
 // ============================================================================
 
@@ -56,6 +58,9 @@ namespace SceneLoader360
         XMFLOAT3      sunColor;
         XMFLOAT3      skyZenith;
         XMFLOAT3      skyHorizon;
+        XMFLOAT3      fogColor;
+        FLOAT         fogStart;
+        FLOAT         fogEnd;
         XMFLOAT3      spawnPos;
         int           lightCount;
         PointLightDef lights[MAX_SCENE_LIGHTS];
